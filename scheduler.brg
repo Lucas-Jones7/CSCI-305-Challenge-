@@ -1,1 +1,29 @@
 // Lucas
+
+// Scheduler: round-robin with a ring-buffer queue held in an array.
+// The queue never holds more than n jobs, so n slots suffice.
+
+fn main() {
+    let q = read_int();
+    let n = read_int();
+    let rem = array(n, 0);
+    let queue = array(n, 0);
+    for i in range(0, n) {
+        rem[i] := read_int();
+        queue[i] := i;
+    }
+    ref head = 0;
+    ref size = n;
+    while deref size > 0 {
+        let j = queue[deref head];
+        head := (deref head + 1) % n;
+        rem[j] := rem[j] - q;
+        if rem[j] > 0 {
+            // rejoin at the back: the slot after the remaining size-1 jobs
+            queue[(deref head + deref size - 1) % n] := j;
+        } else {
+            println(j);
+            size := deref size - 1;
+        }
+    }
+}

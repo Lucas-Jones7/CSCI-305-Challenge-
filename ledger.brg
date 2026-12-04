@@ -1,1 +1,30 @@
 // Lucas
+
+// Ledger: balances in an array, one pass over the transfers.
+
+fn main() {
+    let n = read_int();
+    let bal = array(n, 0);
+    for i in range(0, n) {
+        bal[i] := read_int();
+    }
+    let t = read_int();
+    ref first = -1;
+    for k in range(0, t) {
+        let a = read_int();
+        let b = read_int();
+        let amt = read_int();
+        if bal[a] >= amt {
+            bal[a] := bal[a] - amt;
+            bal[b] := bal[b] + amt;
+        } else {
+            if deref first < 0 {
+                first := k;
+            }
+        }
+    }
+    for i in range(0, n) {
+        println(bal[i]);
+    }
+    println(deref first);
+}
