@@ -1,56 +1,31 @@
 // Lucas
 
-// Prerequisites: array-based graph + iterative DFS per query.
+// Prerequisites, relational version.
+// requires(a, b): course a directly requires course b.
+// before(a, b):   course b must be taken before course a (transitive closure).
 
-// Linear search: the index of the course called s.
-fn find(names: Array<String>, s: String) -> Int {
-    ref i = 0;
-    while names[deref i] != s {
-        i := deref i + 1;
-    }
-    deref i
-}
+relation requires: (String, String);
+relation before: (String, String);
 
-// Count the distinct courses reachable from start (excluding start itself).
-// adj[v] lists the courses v directly requires.
-fn count_before(adj: Array<[Int]>, n: Int, start: Int) -> Int {
-    let seen = array(n, false);
-    let stack = array(n, 0);
-    ref sp = 1;
-    ref count = 0;
-    stack[0] := start;
-    seen[start] := true;
-    while deref sp > 0 {
-        sp := deref sp - 1;
-        let v = stack[deref sp];
-        for w in adj[v] {
-            if not seen[w] {
-                seen[w] := true;
-                count := deref count + 1;
-                stack[deref sp] := w;
-                sp := deref sp + 1;
-            }
-        }
-    }
-    deref count
-}
+rule before(x, y) :- requires(x, y);
+rule before(x, z) :- requires(x, y) and before(y, z);
 
 fn main() {
     let n = read_int();
-    let names = array(n, "");
+    // The course names are never needed: facts carry the strings themselves.
     for i in range(0, n) {
-        names[i] := read_line();
+        read_line();
     }
     let m = read_int();
-    let adj: Array<[Int]> = array(n, []);
     for k in range(0, m) {
-        let a = find(names, read_line());
-        let b = find(names, read_line());
-        adj[a] := b :: adj[a];
+        let a = read_line();
+        let b = read_line();
+        add requires(a, b);
     }
     let q = read_int();
     for k in range(0, q) {
-        let s = find(names, read_line());
-        println(count_before(adj, n, s));
+        let s = read_line();
+        let ys = solutions before(s, ?y);
+        println(len(ys));
     }
 }
