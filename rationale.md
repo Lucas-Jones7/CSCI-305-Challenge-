@@ -14,3 +14,17 @@
 - Solution: A single pass over the transfers with an array of balances. first starts at -1 and is set only the first time a transfer is rejected
 
 - Alternatives: fold over the transfers carrying a state tuple of balances and first rejection. Its pure but an update to  a list of balances costs O(n) per transfer, where the array update is one step.
+
+# simplify.brg
+- Solution: An Expr type with pattern matching and recursion. parse() reads the prefix tokens recursively and builds each Add/Mul through mk_add or mk_mul, which apply the rule table once. Since the children are already simplified and every rule returns a literal or an operand, one pass gives the final result.
+
+- Alternatives: Rewriting one rule at a time until nothing changes, which is roughly quadratic. Parsing first and simplifying in a second pass walks the tree twice.
+
+- Comparison: Each match arm is one row of the rule table, so it's easy to check. Linear steps: 188 on the example, TODO on larger inputs.
+
+# planner.brg
+- Solution: Prerequisites' relations and rules, unchanged, plus arrays for names and credits. For each query, sum credit[index_of(names, y)] over solutions before(s, ?y).
+
+- Alternatives: An array DFS with a visited mark per query. Summing direct requirements' totals was abandoned because it double-counts shared prerequisites.
+
+- Comparison: Going from Prerequisites to Planner only replaced len(ys) with a sum; the rules didn't change. Shorter than the DFS, but index_of adds a linear search per result. 617 steps on the example, TODO on larger inputs.

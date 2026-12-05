@@ -1,1 +1,45 @@
 // Andrew
+
+// Planner, relational version: Prerequisites plus a credit total.
+
+relation requires: (String, String);
+relation before: (String, String);
+
+rule before(x, y) :- requires(x, y);
+rule before(x, z) :- requires(x, y) and before(y, z);
+
+// Find a course's number, to look up its credits.
+fn index_of(names: Array<String>, s: String) -> Int {
+    ref i = 0;
+    while names[deref i] != s {
+        i := deref i + 1;
+    }
+    deref i
+}
+
+fn main() {
+    let n = read_int();
+    let names = array(n, "");
+    for i in range(0, n) {
+        names[i] := read_line();
+    }
+    let credit = array(n, 0);
+    for i in range(0, n) {
+        credit[i] := read_int();
+    }
+    let m = read_int();
+    for k in range(0, m) {
+        let a = read_line();
+        let b = read_line();
+        add requires(a, b);
+    }
+    let q = read_int();
+    for k in range(0, q) {
+        let s = read_line();
+        ref total = 0;
+        for y in solutions before(s, ?y) {
+            total := deref total + credit[index_of(names, y)];
+        }
+        println(deref total);
+    }
+}

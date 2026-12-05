@@ -1,1 +1,59 @@
 // Andrew
+
+// Simplify: parse the prefix-order tree and simplify while building it.
+// Each node is built from already-simplified children by a "smart
+// constructor" that applies the rule table once. Since every rule returns
+// a literal or one of its (already simplified) operands, one bottom-up
+// pass reaches the fully simplified form.
+
+type Expr = Lit(Int) | X | Add(Expr, Expr) | Mul(Expr, Expr);
+
+// Add(Lit(m), Lit(n)) -> Lit(m + n);  Add(Lit(0), e), Add(e, Lit(0)) -> e
+fn mk_add(a: Expr, b: Expr) -> Expr {
+    match a {
+        Lit(m) => match b {
+            Lit(n) => Lit(m + n),
+            _ => if m == 0 { b } else { Add(a, b) }
+        },
+        _ => match b {
+            Lit(n) => if n == 0 { a } else { Add(a, b) },
+            _ => Add(a, b)
+        }
+    }
+}
+
+// Mul(Lit(m), Lit(n)) -> Lit(m * n);  Mul(Lit(0), e), Mul(e, Lit(0)) -> Lit(0)
+// Mul(Lit(1), e), Mul(e, Lit(1)) -> e
+fn mk_mul(a: Expr, b: Expr) -> Expr {
+    match a {
+        Lit(m) => match b {
+            Lit(n) => Lit(m * n),
+            _ => if m == 0 { Lit(0) } else { if m == 1 { b } else { Mul(a, b) } }
+        },
+        _ => match b {
+            Lit(n) => if n == 0 { Lit(0) } else { if n == 1 { a } else { Mul(a, b) } },
+            _ => Mul(a, b)
+        }
+    }
+}
+
+// Reads one expression in prefix order and returns it simplified.
+fn parse() -> Expr {
+    match read_int_opt() {
+        Some(n) => Lit(n),
+        None => {
+            let w = read_line();
+            if w == "x" {
+                X
+            } else {
+                let a = parse();
+                let b = parse();
+                if w == "add" { mk_add(a, b) } else { mk_mul(a, b) }
+            }
+        }
+    }
+}
+
+fn main() {
+    println(parse());
+}
