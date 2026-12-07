@@ -27,6 +27,12 @@ Step Counts:
 
 - Alternatives: fold over the transfers carrying a state tuple of balances and first rejection. Its pure but an update to  a list of balances costs O(n) per transfer, where the array update is one step.
 
+- Comparisons: I chose the array version because each transfer is a constant number of steps, which the mesurments show. If a batch of transfers had to be applied atomically or undone, the pure fold would help, since the old state is just kept. The array version is short and direct, and a rejected transfer visibly changes nothing because the else branch never writes.
+Step Count: 
+- Small Input(5 accounts, 10 transfers): 422 steps
+- Medium Input(100 accounts, 500 transfers): 18082 steps
+- Large Input(500 accounts, 3000 transfers): 105624 steps
+
 # simplify.brg
 - Solution: Uses an Expr type, pattern matching, and recursion. parse() reads the input one token at a time and builds the tree. Each time it combines two pieces, mk_add or mk_mul checks the rule table once. The pieces are already simplified, so one pass is enough.
 
