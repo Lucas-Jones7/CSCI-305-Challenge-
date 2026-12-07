@@ -1,10 +1,6 @@
 // Andrew
 
 // Simplify: parse the prefix-order tree and simplify while building it.
-// Each node is built from already-simplified children by a "smart
-// constructor" that applies the rule table once. Since every rule returns
-// a literal or one of its (already simplified) operands, one bottom-up
-// pass reaches the fully simplified form.
 
 type Expr = Lit(Int) | X | Add(Expr, Expr) | Mul(Expr, Expr);
 
